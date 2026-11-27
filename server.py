@@ -1,4 +1,5 @@
 """Serve Cue and transcribe short microphone clips locally using whisper.cpp."""
+from array import array
 import io
 import json
 import os
@@ -12,7 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent / "docs"
-MODEL = os.environ.get("CUE_MODEL", "/opt/cue/ggml-tiny.bin")
+MODEL = os.environ.get("CUE_MODEL", "/opt/cue/ggml-small-q5_1.bin")
 LIMIT = 32_000 * 20 + 128
 SLOTS = BoundedSemaphore(2)
 ASSETS = {
@@ -65,8 +66,11 @@ class Handler(BaseHTTPRequestHandler):
                 frames = clip.getnframes()
                 if (clip.getnchannels(), clip.getsampwidth(), clip.getframerate()) != (1, 2, 16000):
                     raise ValueError()
-                if not 4000 <= frames <= 320000 or len(clip.readframes(frames)) != 2 * frames:
+                samples = array("h", clip.readframes(frames))
+                if not 4000 <= frames <= 320000 or len(samples) != frames:
                     raise ValueError()
+                if max(abs(value) for value in samples) < 180:
+                    return self.reply(200, {"transcript": ""})
         except (ValueError, wave.Error, EOFError, TimeoutError):
             return self.reply(400, {"error": "That clip was too short or unreadable. Try again."})
         if not SLOTS.acquire(blocking=False):
@@ -77,6 +81,7 @@ class Handler(BaseHTTPRequestHandler):
                 wav.write_bytes(data)
                 output = Path(directory) / "result"
                 subprocess.run(["whisper-cli", "-m", MODEL, "-f", str(wav), "-l", language,
+                                "--prompt", ("प्रोजेक्ट: Storefront, Payments API, Mobile. चेकआउट, पेमेंट, खोलो, क्या हुआ।" if language == "hi" else "Storefront, Payments API, Mobile. Checkout, refund test, open session."),
                                 "-t", "2", "-nt", "-otxt", "-of", str(output)],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=55, check=True)
                 transcript = output.with_suffix(".txt").read_text().strip()

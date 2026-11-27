@@ -4,7 +4,7 @@ A voice-first session handoff for Hindi- and English-speaking freelance develope
 
 ## Run
 
-Install Docker with Compose, then run `docker compose up --build`. Open **http://localhost:3000** in Chrome or Edge and allow the microphone. The first build downloads and verifies a 74 MiB multilingual Whisper model and compiles whisper.cpp. No account, .env file, API key or runtime model download is needed. Tap **Talk to Cue**, speak, then tap **Finish recording**. The spoken response uses your browser's available voices; everything is also on screen.
+Install Docker with Compose, then run `docker compose up --build`. Open **http://localhost:3000** in Chrome or Edge and allow the microphone. The first build downloads and verifies a 181 MiB quantized multilingual Whisper model and compiles whisper.cpp. No account, .env file, API key or runtime model download is needed. Tap **Talk to Cue**, speak, then tap **Finish recording**. The spoken response uses your browser's available voices; everything is also on screen.
 
 **[Try the hosted session desk](https://didigamnithin.github.io/cue-voice-handoff/)**. The static edition uses browser speech recognition where available. Your browser may send audio to its speech provider. Docker uses local inference instead. If a browser lacks speech recognition, the transcript field and project selection remain usable.
 
