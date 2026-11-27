@@ -1,0 +1,30 @@
+name: Verify Cue build
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test routing
+        run: node --test tests/routing.test.mjs
+      - name: Build and start from Compose
+        run: docker compose up --build -d
+      - name: Verify the main screen and local speech engine
+        run: |
+          curl --retry 8 --retry-connrefused --retry-delay 2 -fsS localhost:3000/ | grep 'Your session desk'
+          curl -fsS localhost:3000/api/status | grep 'true'
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq espeak-ng ffmpeg >/dev/null
+          espeak-ng -s 145 -w /tmp/voice.wav 'What happened with checkout?'
+          ffmpeg -loglevel error -i /tmp/voice.wav -ar 16000 -ac 1 /tmp/query.wav
+          curl -fsS -H 'Content-Type: audio/wav' --data-binary @/tmp/query.wav localhost:3000/api/transcribe | python -c 'import json,sys; text=json.load(sys.stdin)["transcript"]; print(text); assert len(text.strip()) > 4'
+      - name: Container logs
+        if: failure()
+        run: docker compose logs
+      - name: Stop service
+        if: always()
+        run: docker compose down
+

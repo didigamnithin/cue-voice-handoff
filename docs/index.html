@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#111917" />
+    <title>Cue · Session desk</title>
+    <link rel="icon" href="./cue.svg" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./"><img src="./cue.svg" alt="" />Cue</a
+      ><span class="divider"></span><span>Session desk</span
+      ><button class="sound" id="speaker" aria-pressed="true">Sound on</button>
+    </header>
+    <main>
+      <section class="intro">
+        <span class="eyebrow"><i></i> DEVELOPER WORKSPACE</span>
+        <h1>Your session desk<span>.</span></h1>
+        <p>Ask what changed. Hear the evidence. Open the right session.</p>
+      </section>
+      <div class="desk">
+        <section class="voice panel" aria-labelledby="voice-heading">
+          <div class="row">
+            <h2 id="voice-heading">Talk to Cue</h2>
+            <select id="language" aria-label="Voice language">
+              <option value="en">English · India</option>
+              <option value="hi">हिन्दी · India</option>
+            </select>
+          </div>
+          <div class="console">
+            <div id="wave" aria-hidden="true"></div>
+            <div id="status" role="status">Ready to listen</div>
+          </div>
+          <button class="talk" id="talk">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="9" y="2" width="6" height="13" rx="3" />
+              <path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-4 0h8" /></svg
+            ><span>Talk to Cue</span>
+          </button>
+          <p class="hint" id="mode">Tap to start, then tap again to finish.</p>
+          <form id="ask">
+            <label for="question">Transcript or typed question</label>
+            <div class="input-row">
+              <input
+                id="question"
+                maxlength="400"
+                placeholder="What happened with checkout?"
+                autocomplete="off"
+              /><button title="Send question" aria-label="Send question">
+                ↗
+              </button>
+            </div>
+          </form>
+          <div class="reply" aria-live="polite">
+            <span class="eyebrow">CUE RESPONSE</span>
+            <p id="answer">Which project would you like to check?</p>
+            <div id="choices"></div>
+          </div>
+        </section>
+        <section class="sessions panel" aria-labelledby="sessions-heading">
+          <div class="row">
+            <h2 id="sessions-heading">Coding sessions</h2>
+            <span class="count">3 sessions</span>
+          </div>
+          <p class="sub">Sample workspace · read-only event logs</p>
+          <div id="sessions"></div>
+          <div class="evidence" id="detail" aria-live="polite">
+            <span class="eyebrow">SESSION EVIDENCE</span>
+            <p>Select a session to inspect its events.</p>
+          </div>
+        </section>
+      </div>
+      <footer>
+        <span>Cue for builders</span
+        ><span id="engine">Checking speech engine…</span>
+      </footer>
+    </main>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
